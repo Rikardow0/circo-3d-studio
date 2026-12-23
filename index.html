@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Circo 3D Studio — Creador de Personajes 3D (0 Tokens)</title>
+  <style>
+    :root {
+      --bg: #0c0e14;
+      --panel: #141822;
+      --panel-2: #1b2130;
+      --border: #283146;
+      --text: #eef2f9;
+      --muted: #9aa6be;
+      --accent: #e8a838;
+      --accent-2: #3b82f6;
+      --danger: #e05252;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(232, 168, 56, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(232, 168, 56, 0.35);
+    }
+    h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .file-btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:hover, .file-btn:hover { border-color: #465578; background: #222a3d; }
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: var(--accent);
+      color: #14120c;
+      border-color: var(--accent);
+    }
+    button.primary:hover { background: #f3b84d; }
+    button.active {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #fff;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      min-height: 0;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+      aside { max-height: none; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .step-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+    }
+    .step-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin: 0 0 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .field { margin-bottom: 8px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field label strong { color: var(--text); font-weight: 600; font-family: ui-monospace, monospace; }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .color-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .color-box {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .color-box input[type="color"] {
+      width: 22px; height: 22px; border: none; background: transparent; padding: 0; cursor: pointer;
+    }
+    .ref-preview {
+      margin-top: 6px;
+      width: 100%;
+      max-height: 92px;
+      object-fit: contain;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: none;
+    }
+
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(20, 24, 34, 0.7);
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn-group span { font-size: 12px; color: var(--muted); margin-right: 2px; }
+
+    .viewport-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 460px;
+      width: 100%;
+    }
+    canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    .quad-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    @media (max-width: 680px) {
+      .quad-overlay { grid-template-columns: repeat(2, 1fr); }
+    }
+    .quad-cell {
+      border-right: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+    }
+    .hud-tag {
+      background: rgba(10, 12, 18, 0.72);
+      color: #f4f7fb;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.12);
+      letter-spacing: 0.03em;
+    }
+    .single-hud {
+      pointer-events: none;
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: none;
+    }
+    .statusbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .statusbar strong { color: var(--text); font-family: ui-monospace, monospace; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div>
+        <h1>Circo 3D Studio <span class="badge">0 TOKENS · 100% LOCAL</span></h1>
+        <p class="sub">Configura tu personaje en el panel izquierdo, inspecciona todos los lados y exporta a .GLB, .OBJ o PNG.</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="btnExportGLB" class="primary">Descargar .GLB (3D)</button>
+      <button id="btnExportOBJ">Descargar .OBJ</button>
+      <button id="btnExportPNG">Captura 4 Lados .PNG</button>
+      <button id="btnSaveJSON">Guardar JSON</button>
+      <label class="file-btn">Cargar JSON<input id="inputLoadJSON" type="file" accept="application/json" hidden /></label>
+    </div>
+  </header>
+
+  <main>
+    <!-- Guided 3D Modeling Requirements Panel -->
+    <aside>
+      <div class="step-card">
+        <div class="step-title"><span>1. Perfil y Preset</span></div>
+        <div class="field">
+          <label>Nombre del modelo</label>
+          <input id="fName" type="text" value="acrobata_circo" />
+        </div>
+        <div class="field">
+          <label>Plantilla rápida</label>
+          <select id="fPreset">
+            <option value="circo">Acróbata Escuela de Circo (FP)</option>
+            <option value="aereo">Artista Aéreo (Rojo / Dorado)</option>
+            <option value="urbano">Tricker Urbano (Blanco / Marino)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title"><span>2. Anatomía y Proporciones</span></div>
+        <div class="field">
+          <label>Complexión / Musculatura <strong id="vBuild">1.00</strong></label>
+          <input id="fBuild" type="range" min="0.80" max="1.28" step="0.02" value="1.00" />
+        </div>
+        <div class="field">
+          <label>Ancho de hombros <strong id="vShoulders">1.00</strong></label>
+          <input id="fShoulders" type="range" min="0.82" max="1.25" step="0.02" value="1.00" />
+        </div>
+        <div class="field">
+          <label>Escala de cabeza (Realista ↔ Anime) <strong id="vHead">1.00</strong></label>
+          <input id="fHead" type="range" min="0.85" max="1.25" step="0.02" value="1.00" />
+        </div>
+        <div class="color-row">
+          <label class="color-box"><input id="fSkin" type="color" value="#e3ad8a" /> Piel</label>
+          <label class="color-box"><input id="fEyes" type="color" value="#17141a" /> Ojos</label>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title"><span>3. Cabello 3D</span></div>
+        <div class="field">
+          <label>Estilo de peinado</label>
+          <select id="fHairStyle">
+            <option value="curly">Rizado desordenado (Acróbata)</option>
+            <option value="spiky">Puntas Anime</option>
+            <option value="short">Corto deportivo</option>
+            <option value="buzz">Rapado</option>
+          </select>
+        </div>
+        <div class="color-row">
+          <label class="color-box"><input id="fHairColor" type="color" value="#241712" /> Cabello</label>
+          <label class="color-box"><input id="fHairHi" type="color" value="#38241a" /> Brillo</label>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title"><span>4. Vestuario y Logo Espalda</span></div>
+        <div class="color-row" style="margin-bottom:8px;">
+          <label class="color-box"><input id="fShirtColor" type="color" value="#1b1d22" /> Camiseta</label>
+          <label class="color-box"><input id="fPantsColor" type="color" value="#2e3038" /> Pantalón</label>
+        </div>
+        <div class="field">
+          <label>Emblema en espalda</label>
+          <select id="fLogoMode">
+            <option value="fp">Logo geométrico FP (Blanco)</option>
+            <option value="star">Estrella de Circo (Dorado)</option>
+            <option value="custom">Imagen propia subida abajo</option>
+            <option value="none">Sin logo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Subir logo o imagen de referencia (opcional)</label>
+          <label class="file-btn" style="width:100%; justify-content:center;">
+            Elegir imagen desde tu dispositivo...
+            <input id="fCustomLogo" type="file" accept="image/*" hidden />
+          </label>
+          <img id="logoPreview" class="ref-preview" alt="Vista previa del logo" />
+        </div>
+        <div class="field">
+          <label>Calzado</label>
+          <select id="fFootwear">
+            <option value="barefoot">Descalzo (Acrobacia)</option>
+            <option value="sneakers">Tenis deportivos</option>
+            <option value="boots">Botas de circo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title"><span>5. Pose y Escenario 3D</span></div>
+        <div class="field">
+          <label>Pose del modelo</label>
+          <select id="fPose">
+            <option value="apose">Pose A (Modelado estándar)</option>
+            <option value="tpose">Pose T (Rigging Mixamo / Blender)</option>
+            <option value="acrobat">Guardia Acróbata</option>
+            <option value="handstand">Parada de Manos</option>
+            <option value="airjump">Salto Aéreo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Base / Escenario</label>
+          <select id="fStage">
+            <option value="circus">Pista Escuela de Circo</option>
+            <option value="studio">Estudio Minimalista</option>
+            <option value="none">Sin base (solo personaje)</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 3D Viewport Column -->
+    <section class="stage-col">
+      <div class="toolbar">
+        <div class="btn-group">
+          <span>Lados:</span>
+          <button data-view="turnaround" class="view-btn active">4 Lados</button>
+          <button data-view="front" class="view-btn">Frente</button>
+          <button data-view="back" class="view-btn">Espalda</button>
+          <button data-view="left" class="view-btn">Perfil Izq</button>
+          <button data-view="right" class="view-btn">Perfil Der</button>
+          <button data-view="threequarter" class="view-btn">3/4</button>
+          <button data-view="top" class="view-btn">Superior</button>
+          <button id="btnAutoSpin">Giro 360°</button>
+        </div>
+        <div class="btn-group">
+          <span>Estilo:</span>
+          <button data-shader="smooth" class="shader-btn active">3D Suave</button>
+          <button data-shader="toon" class="shader-btn">3D Anime Cel</button>
+          <button data-shader="wire" class="shader-btn">Malla</button>
+        </div>
+      </div>
+
+      <div class="viewport-wrap">
+        <canvas id="glCanvas"></canvas>
+        <div id="quadOverlay" class="quad-overlay">
+          <div class="quad-cell"><span class="hud-tag">FRENTE</span></div>
+          <div class="quad-cell"><span class="hud-tag">PERFIL IZQ</span></div>
+          <div class="quad-cell"><span class="hud-tag">ESPALDA</span></div>
+          <div class="quad-cell"><span class="hud-tag">PERFIL DER</span></div>
+        </div>
+        <div id="singleHud" class="single-hud hud-tag">Arrastra para girar 360°</div>
+      </div>
+
+      <div class="statusbar">
+        <div>Topología: <strong id="statPoly">—</strong></div>
+        <div>Consumo de API/Tokens: <strong>0 (WebGL 100% en tu navegador)</strong></div>
+      </div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== Minimal 3D Math ====================
+  const M4 = {
+    identity: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+    mul: (a, b) => {
+      const o = new Float32Array(16);
+      for (let c = 0; c < 4; c++)
+        for (let r = 0; r < 4; r++)
+          o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+      return o;
+    },
+    translate: (x, y, z) => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]),
+    scale: (x, y, z) => new Float32Array([x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1]),
+    rotX: (a) => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); },
+    rotY: (a) => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); },
+    rotZ: (a) => { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); },
+    perspective: (fov, aspect, near, far) => {
+      const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
+      return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+    },
+    lookAt: (eye, target, up) => {
+      let zx = eye[0]-target[0], zy = eye[1]-target[1], zz = eye[2]-target[2];
+      let rl = 1 / Math.hypot(zx, zy, zz); zx*=rl; zy*=rl; zz*=rl;
+      let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+      rl = 1 / Math.hypot(xx, xy, xz); xx*=rl; xy*=rl; xz*=rl;
+      let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+      return new Float32Array([
+        xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0,
+        -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
+        -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
+        -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
+      ]);
+    },
+    transformPt: (m, x, y, z) => [
+      m[0]*x + m[4]*y + m[8]*z + m[12],
+      m[1]*x + m[5]*y + m[9]*z + m[13],
+      m[2]*x + m[6]*y + m[10]*z + m[14],
+    ],
+    transformDir: (m, x, y, z) => {
+      const nx = m[0]*x + m[4]*y + m[8]*z;
+      const ny = m[1]*x + m[5]*y + m[9]*z;
+      const nz = m[2]*x + m[6]*y + m[10]*z;
+      const l = Math.hypot(nx, ny, nz) || 1;
+      return [nx/l, ny/l, nz/l];
+    }
+  };
+
+  function hexToRGB(hex) {
+    const n = parseInt(hex.replace('#', ''), 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+  function shadeRGB(rgb, k) { return [Math.min(1, rgb[0]*k), Math.min(1, rgb[1]*k), Math.min(1, rgb[2]*k)]; }
+
+  // ==================== Mesh Primitives ====================
+  class MeshAccumulator {
+    constructor() { this.pos=[]; this.nrm=[]; this.col=[]; this.uv=[]; this.idx=[]; }
+    addPart(geom, mat, rgb, useTex = 0) {
+      const base = this.pos.length / 3;
+      const nV = geom.pos.length / 3;
+      for (let i = 0; i < nV; i++) {
+        const p = M4.transformPt(mat, geom.pos[i*3], geom.pos[i*3+1], geom.pos[i*3+2]);
+        const n = M4.transformDir(mat, geom.nrm[i*3], geom.nrm[i*3+1], geom.nrm[i*3+2]);
+        this.pos.push(p[0], p[1], p[2]);
+        this.nrm.push(n[0], n[1], n[2]);
+        this.col.push(rgb[0], rgb[1], rgb[2], useTex);
+        this.uv.push(geom.uv ? geom.uv[i*2] : 0, geom.uv ? geom.uv[i*2+1] : 0);
+      }
+      for (let i = 0; i < geom.idx.length; i++) this.idx.push(base + geom.idx[i]);
+    }
+  }
+
+  function computeNormals(pos, nrm, idx) {
+    nrm.fill(0);
+    for (let i = 0; i < idx.length; i += 3) {
+      const i0=idx[i]*3, i1=idx[i+1]*3, i2=idx[i+2]*3;
+      const ax=pos[i1]-pos[i0], ay=pos[i1+1]-pos[i0+1], az=pos[i1+2]-pos[i0+2];
+      const bx=pos[i2]-pos[i0], by=pos[i2+1]-pos[i0+1], bz=pos[i2+2]-pos[i0+2];
+      const nx=ay*bz-az*by, ny=az*bx-ax*bz, nz=ax*by-ay*bx;
+      nrm[i0]+=nx; nrm[i0+1]+=ny; nrm[i0+2]+=nz;
+      nrm[i1]+=nx; nrm[i1+1]+=ny; nrm[i1+2]+=nz;
+      nrm[i2]+=nx; nrm[i2+1]+=ny; nrm[i2+2]+=nz;
+    }
+    for (let i = 0; i < nrm.length; i += 3) {
+      const l = Math.hypot(nrm[i], nrm[i+1], nrm[i+2]) || 1;
+      nrm[i]/=l; nrm[i+1]/=l; nrm[i+2]/=l;
+    }
+  }
+
+  function makeLathe(profile, segs = 24, sx = 1, sz = 1) {
+    const pos=[], nrm=[], uv=[], idx=[];
+    const rings = profile.length;
+    for (let r = 0; r < rings; r++) {
+      const [y, rad, fz = 1, bz = 1] = profile[r];
+      const v = r / (rings - 1);
+      for (let s = 0; s <= segs; s++) {
+        const u = s / segs, a = u * Math.PI * 2;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        pos.push(ca * rad * sx, y, sa * rad * sz * (sa >= 0 ? fz : bz));
+        uv.push(u, v);
+        nrm.push(0, 0, 0);
+      }
+    }
+    const st = segs + 1;
+    for (let r = 0; r < rings - 1; r++)
+      for (let s = 0; s < segs; s++) {
+        const a = r*st+s, b = a+1, c = a+st, d = c+1;
+        idx.push(a, c, b, b, c, d);
+      }
+    computeNormals(pos, nrm, idx);
+    return { pos, nrm, uv, idx };
+  }
+
+  function makeSphere(rx, ry, rz, segU = 20, segV = 14) {
+    const pos=[], nrm=[], uv=[], idx=[];
+    for (let j = 0; j <= segV; j++) {
+      const v = j / segV, phi = v * Math.PI, sp = Math.sin(phi), cp = Math.cos(phi);
+      for (let i = 0; i <= segU; i++) {
+        const u = i / segU, th = u * Math.PI * 2, ct = Math.cos(th), st = Math.sin(th);
+        pos.push(sp*ct*rx, cp*ry, sp*st*rz);
+        let nx = sp*ct/rx, ny = cp/ry, nz = sp*st/rz;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        nrm.push(nx/nl, ny/nl, nz/nl);
+        uv.push(u, v);
+      }
+    }
+    const st = segU + 1;
+    for (let j = 0; j < segV; j++)
+      for (let i = 0; i < segU; i++) {
+        const a = j*st+i, b = a+1, c = a+st, d = c+1;
+        idx.push(a, b, c, b, d, c);
+      }
+    return { pos, nrm, uv, idx };
+  }
+
+  function makeTaperedCapsule(len, rBot, rTop, segs = 16) {
+    const prof = [];
+    for (let i = 0; i <= 4; i++) {
+      const a = -Math.PI/2 + (i/4)*(Math.PI/2);
+      prof.push([rBot*Math.sin(a), Math.max(0.0005, rBot*Math.cos(a))]);
+    }
+    for (let i = 1; i < 5; i++) {
+      const t = i / 5, r = rBot + (rTop - rBot) * t;
+      prof.push([len * t, r + Math.sin(t*Math.PI) * 0.06 * Math.max(rBot, rTop)]);
+    }
+    for (let i = 0; i <= 4; i++) {
+      const a = (i/4)*(Math.PI/2);
+      prof.push([len + rTop*Math.sin(a), Math.max(0.0005, rTop*Math.cos(a))]);
+    }
+    return makeLathe(prof, segs);
+  }
+
+  function makeCurvedHairTuft(len, rBase, bendX, bendZ, segs = 9) {
+    const pos=[], nrm=[], uv=[], idx=[];
+    const rings = 7;
+    for (let r = 0; r < rings; r++) {
+      const t = r / (rings - 1);
+      const rad = rBase * Math.sin(Math.pow(1 - t, 0.72) * Math.PI * 0.5) * (t === 0 ? 0.55 : 1.0);
+      const cx = bendX * t * t, cy = -len * t, cz = bendZ * t * t;
+      for (let s = 0; s <= segs; s++) {
+        const a = (s/segs) * Math.PI * 2;
+        pos.push(cx + Math.cos(a)*Math.max(0.001, rad), cy, cz + Math.sin(a)*Math.max(0.001, rad*0.78));
+        nrm.push(0,0,0); uv.push(s/segs, t);
+      }
+    }
+    const st = segs + 1;
+    for (let r = 0; r < rings - 1; r++)
+      for (let s = 0; s < segs; s++) {
+        const a = r*st+s, b = a+1, c = a+st, d = c+1;
+        idx.push(a, b, c, b, d, c);
+      }
+    computeNormals(pos, nrm, idx);
+    return { pos, nrm, uv, idx };
+  }
+
+  // ==================== Configuration State ====================
+  const cfg = {
+    name: 'acrobata_circo',
+    build: 1.0,
+    shoulders: 1.0,
+    headScale: 1.0,
+    skin: '#e3ad8a',
+    eyes: '#17141a',
+    hairStyle: 'curly',
+    hairColor: '#241712',
+    hairHi: '#38241a',
+    shirtColor: '#1b1d22',
+    pantsColor: '#2e3038',
+    logoMode: 'fp',
+    footwear: 'barefoot',
+    pose: 'apose',
+    stage: 'circus',
+  };
+  let customLogoImg = null;
+
+  // ==================== Shirt Texture Canvas ====================
+  const shirtCanvas = document.createElement('canvas');
+  shirtCanvas.width = 1024;
+  shirtCanvas.height = 512;
+
+  function redrawShirtTexture() {
+    const ctx = shirtCanvas.getContext('2d');
+    ctx.fillStyle = cfg.shirtColor;
+    ctx.fillRect(0, 0, 1024, 512);
+
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, 'rgba(255,255,255,0.06)');
+    g.addColorStop(0.5, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(0,0,0,0.22)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 1024, 512);
+
+    ctx.save();
+    ctx.translate(768, 178);
+    ctx.scale(-1.05, 1.05); // un-mirrored on back (-Z)
+    if (cfg.logoMode === 'fp') {
+      ctx.strokeStyle = '#f3f5f8';
+      ctx.fillStyle = '#f3f5f8';
+      ctx.lineWidth = 14;
+      ctx.lineJoin = 'miter';
+      ctx.lineCap = 'square';
+      ctx.beginPath();
+      ctx.moveTo(-78, -62); ctx.lineTo(-10, -62); ctx.lineTo(-10, 82); ctx.lineTo(-28, 52);
+      ctx.moveTo(-78, -62); ctx.lineTo(-60, -24);
+      ctx.moveTo(-54, -14); ctx.lineTo(-14, -14);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(10, -62); ctx.lineTo(78, -62); ctx.lineTo(44, -10); ctx.lineTo(10, -10);
+      ctx.moveTo(10, -62); ctx.lineTo(10, 56);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-10, -62); ctx.lineTo(0, -62); ctx.lineTo(-10, 86);
+      ctx.closePath(); ctx.fill();
+    } else if (cfg.logoMode === 'star') {
+      ctx.fillStyle = '#f2be49';
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 74 : 30;
+        const a = -Math.PI/2 + i * Math.PI / 5;
+        const x = Math.cos(a) * r, y = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.fill();
+    } else if (cfg.logoMode === 'custom' && customLogoImg) {
+      const maxS = 165;
+      const ratio = Math.min(maxS / customLogoImg.width, maxS / customLogoImg.height);
+      const dw = customLogoImg.width * ratio, dh = customLogoImg.height * ratio;
+      ctx.drawImage(customLogoImg, -dw/2, -dh/2, dw, dh);
+    }
+    ctx.restore();
+  }
+
+  function getPoseAngles(pose) {
+    if (pose === 'tpose') return {
+      rootY:0, rootRotX:0, lShoulderZ:Math.PI/2-0.03, rShoulderZ:-(Math.PI/2-0.03),
+      lShoulderX:0, rShoulderX:0, lElbowZ:0, rElbowZ:0, lElbowX:0, rElbowX:0,
+      lHipZ:0.06, rHipZ:-0.06, lHipX:0, rHipX:0, lKneeX:0, rKneeX:0, torsoX:0, headX:0, headY:0
+    };
+    if (pose === 'acrobat') return {
+      rootY:-0.08, rootRotX:0, lShoulderZ:0.52, rShoulderZ:-0.52,
+      lShoulderX:-0.35, rShoulderX:-0.35, lElbowZ:-0.18, rElbowZ:0.18, lElbowX:-0.42, rElbowX:-0.42,
+      lHipZ:0.22, rHipZ:-0.22, lHipX:-0.36, rHipX:-0.36, lKneeX:0.58, rKneeX:0.58, torsoX:0.16, headX:-0.14, headY:0.12
+    };
+    if (pose === 'handstand') return {
+      rootY:1.78, rootRotX:Math.PI, lShoulderZ:0.14, rShoulderZ:-0.14,
+      lShoulderX:Math.PI-0.06, rShoulderX:Math.PI-0.06, lElbowZ:0, rElbowZ:0, lElbowX:0, rElbowX:0,
+      lHipZ:0.10, rHipZ:-0.28, lHipX:-0.08, rHipX:0.34, lKneeX:0.08, rKneeX:0.55, torsoX:-0.05, headX:-0.35, headY:0
+    };
+    if (pose === 'airjump') return {
+      rootY:0.24, rootRotX:-0.12, lShoulderZ:2.72, rShoulderZ:-2.72,
+      lShoulderX:-0.15, rShoulderX:-0.15, lElbowZ:0.1, rElbowZ:-0.1, lElbowX:-0.25, rElbowX:-0.25,
+      lHipZ:0.16, rHipZ:-0.18, lHipX:-0.48, rHipX:0.26, lKneeX:0.95, rKneeX:0.45, torsoX:-0.08, headX:0.18, headY:0
+    };
+    return {
+      rootY:0, rootRotX:0, lShoulderZ:0.62, rShoulderZ:-0.62,
+      lShoulderX:0.04, rShoulderX:0.04, lElbowZ:-0.08, rElbowZ:0.08, lElbowX:-0.12, rElbowX:-0.12,
+      lHipZ:0.10, rHipZ:-0.10, lHipX:0, rHipX:0, lKneeX:0.03, rKneeX:0.03, torsoX:0, headX:0, headY:0
+    };
+  }
+
+  function buildCharacterMesh(includeStage = true) {
+    const acc = new MeshAccumulator();
+    const P = getPoseAngles(cfg.pose);
+    const skin = hexToRGB(cfg.skin);
+    const skinShade = shadeRGB(skin, 0.86);
+    const hair = hexToRGB(cfg.hairColor);
+    const hairHi = hexToRGB(cfg.hairHi);
+    const shirt = hexToRGB(cfg.shirtColor);
+    const pants = hexToRGB(cfg.pantsColor);
+    const cuff = shadeRGB(pants, 0.72);
+    const eyeCol = hexToRGB(cfg.eyes);
+    const white = [0.96, 0.97, 0.99];
+    const B = cfg.build;
+    const S = cfg.shoulders;
+    const HS = cfg.headScale;
+
+    if (includeStage && cfg.stage !== 'none') {
+      if (cfg.stage === 'circus') {
+        acc.addPart(makeLathe([[-0.08,0.001],[-0.08,0.88],[-0.02,0.90],[0,0.87],[0,0.001]], 44), M4.identity(), [0.52,0.34,0.19]);
+        acc.addPart(makeLathe([[0,0.001],[0,0.80],[0.025,0.80],[0.028,0.78],[0.028,0.001]], 44), M4.identity(), [0.14,0.34,0.56]);
+        acc.addPart(makeSphere(0.055,0.006,0.76,10,8), M4.translate(0,0.027,0), [0.88,0.91,0.95]);
+        acc.addPart(makeLathe([[0.002,0.80],[0.002,0.86],[0.022,0.86],[0.022,0.80]], 44), M4.identity(), [0.64,0.17,0.17]);
+      } else {
+        acc.addPart(makeLathe([[-0.05,0.001],[-0.05,0.82],[0.015,0.82],[0.018,0.80],[0.018,0.001]], 44), M4.identity(), [0.22,0.24,0.29]);
+      }
+    }
+
+    const root = M4.mul(M4.translate(0, 0.03 + P.rootY, 0), M4.rotX(P.rootRotX));
+    const pelvisMat = M4.mul(root, M4.translate(0, 0.90, 0));
+
+    acc.addPart(makeLathe([
+      [-0.10,0.02,1,1],[-0.06,0.145*B,0.95,1.15],[0.02,0.165*B,0.95,1.12],[0.08,0.156*B,0.92,1.02],[0.10,0.02,1,1]
+    ], 24, 1.12, 0.78), pelvisMat, pants);
+
+    const torsoMat = M4.mul(pelvisMat, M4.mul(M4.translate(0, 0.04, 0), M4.rotX(P.torsoX)));
+    acc.addPart(makeLathe([
+      [0.00, 0.176*B, 0.94, 1.02],
+      [0.04, 0.172*B, 0.94, 1.02],
+      [0.14, 0.166*B, 0.96, 1.00],
+      [0.28, 0.186*B, 1.04, 1.04],
+      [0.42, 0.210*B*S, 1.08, 1.08],
+      [0.50, 0.214*B*S, 0.98, 1.02],
+      [0.54, 0.140*B, 0.94, 0.98],
+      [0.56, 0.082, 0.95, 0.95],
+    ], 36, 1.15, 0.74), torsoMat, shirt, 1.0);
+
+    acc.addPart(makeLathe([[0.545,0.084],[0.562,0.088],[0.575,0.078],[0.562,0.068]], 24, 1.08, 0.95), torsoMat, cuff);
+
+    const neckBase = M4.mul(torsoMat, M4.translate(0, 0.555, 0.01));
+    acc.addPart(makeTaperedCapsule(0.11, 0.062*B, 0.056, 16), neckBase, skin);
+
+    let headMat = M4.mul(neckBase, M4.translate(0, 0.185*HS, 0.015));
+    headMat = M4.mul(headMat, M4.rotY(P.headY));
+    headMat = M4.mul(headMat, M4.rotX(P.headX));
+    headMat = M4.mul(headMat, M4.scale(HS, HS, HS));
+
+    acc.addPart(makeLathe([
+      [-0.125,0.002,1.15,0.85],[-0.112,0.052,1.18,0.88],[-0.082,0.086,1.12,0.94],
+      [-0.035,0.104,1.06,1.02],[0.025,0.112,1.02,1.08],[0.085,0.110,0.98,1.10],
+      [0.128,0.082,0.95,1.04],[0.148,0.002,1.00,1.00]
+    ], 26, 0.98, 1.08), headMat, skin);
+
+    for (const side of [-1, 1]) {
+      acc.addPart(makeSphere(0.018,0.034,0.022,10,8), M4.mul(M4.mul(headMat, M4.translate(side*0.105,-0.01,-0.015)), M4.rotZ(side*-0.18)), skinShade);
+      const ex = side*0.041, ey = 0.004, ez = 0.102;
+      acc.addPart(makeSphere(0.021,0.014,0.009,10,8), M4.mul(headMat, M4.translate(ex,ey,ez)), white);
+      acc.addPart(makeSphere(0.013,0.013,0.009,10,8), M4.mul(headMat, M4.translate(ex*0.98,ey,ez+0.005)), eyeCol);
+      acc.addPart(makeSphere(0.0045,0.0045,0.004,8,6), M4.mul(headMat, M4.translate(ex+0.005,ey+0.004,ez+0.012)), white);
+      acc.addPart(makeSphere(0.026,0.0055,0.006,8,6), M4.mul(M4.mul(headMat, M4.translate(ex,ey+0.026,ez+0.006)), M4.rotZ(side*0.14)), hair);
+    }
+    acc.addPart(makeSphere(0.013,0.020,0.016,10,8), M4.mul(M4.mul(headMat, M4.translate(0,-0.024,0.112)), M4.rotX(-0.22)), skinShade);
+    acc.addPart(makeSphere(0.020,0.0038,0.005,8,6), M4.mul(headMat, M4.translate(0,-0.068,0.098)), skinShade);
+
+    // Hair styles
+    const capScale = cfg.hairStyle === 'buzz' ? 0.96 : 1.0;
+    acc.addPart(makeSphere(0.122*capScale,0.120*capScale,0.130*capScale,20,14), M4.mul(headMat, M4.translate(0,0.038,-0.018)), hair);
+    if (cfg.hairStyle === 'curly' || cfg.hairStyle === 'spiky') {
+      const sp = cfg.hairStyle === 'spiky' ? 1.35 : 1.0;
+      const tufts = [
+        [0,0.115,0.095,0.095*sp,0.032,0.01,0.035*sp],[-0.045,0.110,0.088,0.105*sp,0.030,-0.025,0.030],
+        [0.048,0.112,0.085,0.100*sp,0.030,0.028,0.028],[-0.082,0.088,0.062,0.110,0.028,-0.030,0.020],
+        [0.082,0.090,0.060,0.110,0.028,0.030,0.020],[-0.035,0.145,0.020,0.085*sp,0.038,-0.045*sp,0.020],
+        [0.038,0.148,0.015,0.085*sp,0.038,0.045*sp,0.015],[0,0.155,-0.035,0.090*sp,0.040,0.010,-0.040*sp],
+        [-0.065,0.125,-0.020,0.105,0.036,-0.055,-0.015],[0.068,0.128,-0.020,0.105,0.036,0.055,-0.015],
+        [-0.108,0.055,0.010,0.115,0.028,-0.028,0.005],[0.108,0.055,0.010,0.115,0.028,0.028,0.005],
+        [-0.105,0.045,-0.048,0.125,0.032,-0.032,-0.025],[0.105,0.045,-0.048,0.125,0.032,0.032,-0.025],
+        [0,0.085,-0.112,0.145,0.042,0,-0.038],[-0.055,0.080,-0.102,0.145,0.038,-0.030,-0.035],
+        [0.055,0.080,-0.102,0.145,0.038,0.030,-0.035],[-0.035,0.020,-0.115,0.120,0.034,-0.022,-0.032],
+        [0.035,0.020,-0.115,0.120,0.034,0.022,-0.032],[0,0.005,-0.118,0.115,0.034,0.008,-0.035]
+      ];
+      tufts.forEach((t, idx) => acc.addPart(makeCurvedHairTuft(t[3],t[4],t[5],t[6],8), M4.mul(headMat, M4.translate(t[0],t[1],t[2])), idx%3===0?hairHi:hair));
+    } else if (cfg.hairStyle === 'short') {
+      const tufts = [
+        [0,0.12,0.08,0.06,0.03,0,0.02],[-0.05,0.11,0.07,0.06,0.028,-0.02,0.02],[0.05,0.11,0.07,0.06,0.028,0.02,0.02],
+        [0,0.06,-0.11,0.08,0.035,0,-0.02],[-0.06,0.05,-0.10,0.08,0.03,-0.02,-0.02],[0.06,0.05,-0.10,0.08,0.03,0.02,-0.02]
+      ];
+      tufts.forEach((t, idx) => acc.addPart(makeCurvedHairTuft(t[3],t[4],t[5],t[6],8), M4.mul(headMat, M4.translate(t[0],t[1],t[2])), idx%2===0?hairHi:hair));
+    }
+
+    // Arms
+    for (const side of [-1, 1]) {
+      const shZ = side === -1 ? -P.lShoulderZ : -P.rShoulderZ;
+      const shX = side === -1 ? P.lShoulderX : P.rShoulderX;
+      const elZ = side === -1 ? -P.lElbowZ : -P.rElbowZ;
+      const elX = side === -1 ? P.lElbowX : P.rElbowX;
+
+      let shMat = M4.mul(torsoMat, M4.translate(side * 0.235 * B * S, 0.475, 0));
+      shMat = M4.mul(shMat, M4.rotX(shX));
+      shMat = M4.mul(shMat, M4.rotZ(shZ));
+
+      acc.addPart(makeSphere(0.082*B,0.082*B,0.082*B,14,10), shMat, shirt);
+      const sleeveMat = M4.mul(shMat, M4.rotX(Math.PI));
+      acc.addPart(makeLathe([[0,0.078*B],[0.08,0.082*B],[0.18,0.078*B],[0.19,0.068*B]], 18), sleeveMat, shirt);
+      acc.addPart(makeTaperedCapsule(0.28,0.058*B,0.048*B,14), M4.mul(sleeveMat, M4.translate(0,0.04,0)), skin);
+
+      let elMat = M4.mul(shMat, M4.translate(0,-0.31,0));
+      elMat = M4.mul(elMat, M4.rotX(elX));
+      elMat = M4.mul(elMat, M4.rotZ(elZ));
+      acc.addPart(makeTaperedCapsule(0.26,0.048*B,0.033*B,14), M4.mul(elMat, M4.rotX(Math.PI)), skin);
+
+      const handMat = M4.mul(elMat, M4.translate(0,-0.29,0));
+      acc.addPart(makeSphere(0.036,0.048,0.019,10,8), M4.mul(handMat, M4.translate(0,-0.03,0)), skin);
+      let th = M4.mul(M4.mul(handMat, M4.translate(-side*0.028,-0.025,0.016)), M4.rotZ(side*0.55));
+      acc.addPart(makeTaperedCapsule(0.042,0.011,0.008,8), M4.mul(th, M4.rotX(Math.PI)), skin);
+      for (let f = 0; f < 4; f++) {
+        const fx = (f-1.5)*0.016, fl = (f===1||f===2)?0.056:0.046;
+        acc.addPart(makeTaperedCapsule(fl,0.0085,0.006,7), M4.mul(M4.mul(handMat, M4.translate(fx,-0.062,0)), M4.rotX(Math.PI)), skin);
+      }
+    }
+
+    // Legs & Footwear
+    for (const side of [-1, 1]) {
+      const hipZ = side === -1 ? -P.lHipZ : -P.rHipZ;
+      const hipX = side === -1 ? P.lHipX : P.rHipX;
+      const kneeX = side === -1 ? P.lKneeX : P.rKneeX;
+
+      let hipMat = M4.mul(pelvisMat, M4.translate(side*0.105*B, -0.02, 0));
+      hipMat = M4.mul(hipMat, M4.rotX(hipX));
+      hipMat = M4.mul(hipMat, M4.rotZ(hipZ));
+      acc.addPart(makeTaperedCapsule(0.41,0.095*B,0.068*B,18), M4.mul(hipMat, M4.rotX(Math.PI)), pants);
+
+      let kneeMat = M4.mul(hipMat, M4.translate(0,-0.43,0));
+      kneeMat = M4.mul(kneeMat, M4.rotX(kneeX));
+      const shinDown = M4.mul(kneeMat, M4.rotX(Math.PI));
+      acc.addPart(makeTaperedCapsule(0.35,0.065*B,0.046*B,16), shinDown, pants);
+      acc.addPart(makeLathe([[0,0.048*B],[0.045,0.044*B]], 16), M4.mul(shinDown, M4.translate(0,0.34,0)), cuff);
+
+      const ankleMat = M4.mul(kneeMat, M4.translate(0,-0.42,0));
+      if (cfg.footwear === 'barefoot') {
+        acc.addPart(makeTaperedCapsule(0.055,0.036,0.034,12), M4.mul(ankleMat, M4.rotX(Math.PI)), skin);
+        acc.addPart(makeSphere(0.044,0.025,0.092,12,8), M4.mul(ankleMat, M4.translate(0,-0.045,0.045)), skin);
+        acc.addPart(makeSphere(0.036,0.026,0.036,10,8), M4.mul(ankleMat, M4.translate(0,-0.043,-0.015)), skinShade);
+        for (let t = 0; t < 5; t++) {
+          const tx = side*(0.028 - t*0.014), tz = 0.128 - t*0.004, tr = t===0?0.012:0.0085;
+          acc.addPart(makeSphere(tr,0.010,tr*1.4,8,6), M4.mul(ankleMat, M4.translate(tx,-0.052,tz)), skin);
+        }
+      } else {
+        const shoeCol = cfg.footwear === 'boots' ? [0.22,0.12,0.09] : [0.92,0.94,0.97];
+        const soleCol = [0.12,0.13,0.16];
+        const topH = cfg.footwear === 'boots' ? 0.14 : 0.055;
+        acc.addPart(makeTaperedCapsule(topH,0.048,0.044,14), M4.mul(ankleMat, M4.translate(0, topH-0.055, 0)), shoeCol);
+        acc.addPart(makeSphere(0.052,0.034,0.112,14,10), M4.mul(ankleMat, M4.translate(0,-0.038,0.045)), shoeCol);
+        acc.addPart(makeSphere(0.054,0.015,0.116,14,8), M4.mul(ankleMat, M4.translate(0,-0.060,0.045)), soleCol);
+      }
+    }
+    return acc;
+  }
+
+  // ==================== WebGL Engine ====================
+  const canvas = document.getElementById('glCanvas');
+  const gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
+  const VS = `
+    attribute vec3 aPos; attribute vec3 aNrm; attribute vec4 aCol; attribute vec2 aUv;
+    uniform mat4 uMVP; uniform mat4 uModel; uniform float uOutline;
+    varying vec3 vNrm; varying vec3 vWorld; varying vec4 vCol; varying vec2 vUv;
+    void main() {
+      vec3 p = aPos + aNrm * uOutline;
+      vec4 w = uModel * vec4(p, 1.0);
+      vWorld = w.xyz; vNrm = normalize(mat3(uModel) * aNrm); vCol = aCol; vUv = aUv;
+      gl_Position = uMVP * vec4(p, 1.0);
+    }`;
+  const FS = `
+    precision mediump float;
+    varying vec3 vNrm; varying vec3 vWorld; varying vec4 vCol; varying vec2 vUv;
+    uniform vec3 uCamPos; uniform sampler2D uTex; uniform int uMode;
+    void main() {
+      if (uMode == 2) { gl_FragColor = vec4(0.05,0.05,0.07,1.0); return; }
+      if (uMode == 3) { gl_FragColor = vec4(0.36,0.78,1.0,1.0); return; }
+      vec3 N = normalize(vNrm), V = normalize(uCamPos - vWorld);
+      vec3 texCol = texture2D(uTex, vec2(vUv.x, 1.0 - vUv.y)).rgb;
+      vec3 base = mix(vCol.rgb, texCol, vCol.a);
+      vec3 Lkey = normalize(vec3(2.2, 3.4, 2.6));
+      vec3 Lfill = normalize(vec3(-2.4, 1.2, -1.6));
+      vec3 Lrim = normalize(vec3(0.0, 2.0, -3.0));
+      float dK = max(dot(N, Lkey), 0.0), dF = max(dot(N, Lfill), 0.0);
+      float fr = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+      float sp = pow(max(dot(N, normalize(Lkey + V)), 0.0), 36.0);
+      vec3 col;
+      if (uMode == 1) {
+        float b = dK > 0.58 ? 1.06 : (dK > 0.22 ? 0.80 : 0.54);
+        col = base * (b * vec3(1.06,0.99,0.89) + 0.18 * dF * vec3(0.70,0.78,0.95));
+        col += smoothstep(0.55,0.72,fr) * vec3(1.0,0.80,0.45) * 0.38;
+        col += step(0.65,sp) * vec3(1.0,0.96,0.88) * 0.18;
+      } else {
+        col = base * vec3(0.30,0.28,0.34)
+            + base * dK * vec3(1.08,0.98,0.86) * 0.88
+            + base * dF * vec3(0.55,0.68,0.92) * 0.38
+            + vec3(1.0,0.78,0.42) * fr * (0.35 + 0.35 * max(dot(N, Lrim), 0.0))
+            + vec3(1.0,0.95,0.88) * sp * 0.16;
+      }
+      col += base * max(-N.y, 0.0) * vec3(0.12,0.22,0.34) * 0.35;
+      gl_FragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(0.95)), 1.0);
+    }`;
+  function compile(t, s) { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const loc = {
+    aPos: gl.getAttribLocation(prog,'aPos'), aNrm: gl.getAttribLocation(prog,'aNrm'),
+    aCol: gl.getAttribLocation(prog,'aCol'), aUv:  gl.getAttribLocation(prog,'aUv'),
+    uMVP: gl.getUniformLocation(prog,'uMVP'), uModel: gl.getUniformLocation(prog,'uModel'),
+    uCamPos: gl.getUniformLocation(prog,'uCamPos'), uTex: gl.getUniformLocation(prog,'uTex'),
+    uOutline: gl.getUniformLocation(prog,'uOutline'), uMode: gl.getUniformLocation(prog,'uMode'),
+  };
+  const tex = gl.createTexture();
+  function uploadShirtTex() {
+    redrawShirtTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, shirtCanvas);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  const bufs = {
+    pos:gl.createBuffer(), nrm:gl.createBuffer(), col:gl.createBuffer(),
+    uv:gl.createBuffer(), idx:gl.createBuffer(), wire:gl.createBuffer()
+  };
+  let indexCount = 0, wireCount = 0;
+
+  function rebuildScene() {
+    uploadShirtTex();
+    const m = buildCharacterMesh(true);
+    indexCount = m.idx.length;
+    document.getElementById('statPoly').textContent = `${(indexCount/3).toLocaleString()} tris · ${(m.pos.length/3).toLocaleString()} vtx`;
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.pos), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.nrm); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.nrm), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.col); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.col), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.uv);  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.uv),  gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs.idx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.idx), gl.STATIC_DRAW);
+    const wIdx = [];
+    for (let i = 0; i < m.idx.length; i += 3) wIdx.push(m.idx[i],m.idx[i+1], m.idx[i+1],m.idx[i+2], m.idx[i+2],m.idx[i]);
+    wireCount = wIdx.length;
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs.wire); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(wIdx), gl.STATIC_DRAW);
+  }
+
+  // ==================== Viewport & Controls ====================
+  let viewMode = 'turnaround', shaderMode = 'smooth', autoSpin = false;
+  let yaw = 0.52, pitch = 0.14, dist = 3.15, tYaw = yaw, tPitch = pitch, tDist = dist;
+  let dragging = false, lx = 0, ly = 0;
+
+  const PRESETS_VIEW = {
+    front:        { y:0,          p:0.08, d:3.1, t:'Vista: FRENTE' },
+    back:         { y:Math.PI,    p:0.08, d:3.1, t:'Vista: ESPALDA' },
+    left:         { y:-Math.PI/2, p:0.08, d:3.1, t:'Vista: PERFIL IZQUIERDO' },
+    right:        { y:Math.PI/2,  p:0.08, d:3.1, t:'Vista: PERFIL DERECHO' },
+    threequarter: { y:0.58,       p:0.16, d:3.15,t:'Vista: 3/4 · Arrastra para rotar 360°' },
+    top:          { y:0,          p:1.25, d:3.25,t:'Vista: SUPERIOR' },
+  };
+
+  function setView(v, reset = true) {
+    if (v === 'turnaround') {
+      viewMode = 'turnaround'; autoSpin = false;
+      document.getElementById('btnAutoSpin').classList.remove('active');
+      document.getElementById('quadOverlay').classList.remove('hidden');
+      document.getElementById('singleHud').style.display = 'none';
+    } else {
+      viewMode = 'single';
+      const p = PRESETS_VIEW[v] || PRESETS_VIEW.threequarter;
+      if (reset) { tYaw = p.y; tPitch = p.p; tDist = p.d; }
+      document.getElementById('quadOverlay').classList.add('hidden');
+      const hud = document.getElementById('singleHud');
+      hud.textContent = p.t; hud.style.display = 'block';
+    }
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (viewMode === 'turnaround') { setView('threequarter', false); yaw = tYaw; pitch = tPitch; }
+    dragging = true; lx = e.clientX; ly = e.clientY; autoSpin = false;
+    document.getElementById('btnAutoSpin').classList.remove('active');
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    tYaw -= (e.clientX - lx) * 0.01;
+    tPitch = Math.max(-1.2, Math.min(1.35, tPitch + (e.clientY - ly) * 0.008));
+    lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointerup', () => dragging = false);
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    tDist = Math.max(1.5, Math.min(5.2, tDist + e.deltaY * 0.002));
+  }, { passive: false });
+
+  document.querySelectorAll('.view-btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  document.getElementById('btnAutoSpin').addEventListener('click', () => {
+    if (viewMode === 'turnaround') setView('threequarter', true);
+    autoSpin = !autoSpin;
+    document.getElementById('btnAutoSpin').classList.toggle('active', autoSpin);
+  });
+  document.querySelectorAll('.shader-btn').forEach(b => b.addEventListener('click', () => {
+    shaderMode = b.dataset.shader;
+    document.querySelectorAll('.shader-btn').forEach(x => x.classList.toggle('active', x.dataset.shader === shaderMode));
+  }));
+
+  function bindForm() {
+    const sync = () => {
+      cfg.name = document.getElementById('fName').value.trim() || 'personaje_3d';
+      cfg.build = parseFloat(document.getElementById('fBuild').value);
+      cfg.shoulders = parseFloat(document.getElementById('fShoulders').value);
+      cfg.headScale = parseFloat(document.getElementById('fHead').value);
+      cfg.skin = document.getElementById('fSkin').value;
+      cfg.eyes = document.getElementById('fEyes').value;
+      cfg.hairStyle = document.getElementById('fHairStyle').value;
+      cfg.hairColor = document.getElementById('fHairColor').value;
+      cfg.hairHi = document.getElementById('fHairHi').value;
+      cfg.shirtColor = document.getElementById('fShirtColor').value;
+      cfg.pantsColor = document.getElementById('fPantsColor').value;
+      cfg.logoMode = document.getElementById('fLogoMode').value;
+      cfg.footwear = document.getElementById('fFootwear').value;
+      cfg.pose = document.getElementById('fPose').value;
+      cfg.stage = document.getElementById('fStage').value;
+      document.getElementById('vBuild').textContent = cfg.build.toFixed(2);
+      document.getElementById('vShoulders').textContent = cfg.shoulders.toFixed(2);
+      document.getElementById('vHead').textContent = cfg.headScale.toFixed(2);
+      rebuildScene();
+    };
+    ['fName','fBuild','fShoulders','fHead','fSkin','fEyes','fHairStyle','fHairColor','fHairHi','fShirtColor','fPantsColor','fLogoMode','fFootwear','fPose','fStage']
+      .forEach(id => document.getElementById(id).addEventListener('input', sync));
+
+    document.getElementById('fPreset').addEventListener('change', e => {
+      const p = e.target.value;
+      const presets = {
+        circo:  { shirtColor:'#1b1d22', pantsColor:'#2e3038', logoMode:'fp',   footwear:'barefoot', stage:'circus', hairStyle:'curly' },
+        aereo:  { shirtColor:'#8f1d24', pantsColor:'#1d263b', logoMode:'star', footwear:'boots',    stage:'circus', hairStyle:'spiky' },
+        urbano: { shirtColor:'#e8edf5', pantsColor:'#1c2538', logoMode:'none', footwear:'sneakers', stage:'studio', hairStyle:'short' },
+      }[p];
+      if (!presets) return;
+      Object.assign(cfg, presets);
+      document.getElementById('fShirtColor').value = cfg.shirtColor;
+      document.getElementById('fPantsColor').value = cfg.pantsColor;
+      document.getElementById('fLogoMode').value = cfg.logoMode;
+      document.getElementById('fFootwear').value = cfg.footwear;
+      document.getElementById('fStage').value = cfg.stage;
+      document.getElementById('fHairStyle').value = cfg.hairStyle;
+      rebuildScene();
+    });
+
+    document.getElementById('fCustomLogo').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          customLogoImg = img;
+          const prev = document.getElementById('logoPreview');
+          prev.src = ev.target.result; prev.style.display = 'block';
+          document.getElementById('fLogoMode').value = 'custom';
+          cfg.logoMode = 'custom';
+          rebuildScene();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ==================== Exporters (0 Tokens!) ====================
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 250);
+  }
+
+  document.getElementById('btnExportOBJ').addEventListener('click', () => {
+    const m = buildCharacterMesh(false);
+    const lines = [`# ${cfg.name} - 3D Character (Circo 3D Studio)`];
+    for (let i = 0; i < m.pos.length; i += 3) lines.push(`v ${m.pos[i].toFixed(4)} ${m.pos[i+1].toFixed(4)} ${m.pos[i+2].toFixed(4)}`);
+    for (let i = 0; i < m.nrm.length; i += 3) lines.push(`vn ${m.nrm[i].toFixed(4)} ${m.nrm[i+1].toFixed(4)} ${m.nrm[i+2].toFixed(4)}`);
+    for (let i = 0; i < m.idx.length; i += 3) {
+      const a=m.idx[i]+1, b=m.idx[i+1]+1, c=m.idx[i+2]+1;
+      lines.push(`f ${a}//${a} ${b}//${b} ${c}//${c}`);
+    }
+    downloadBlob(new Blob([lines.join('\n')], { type:'text/plain' }), `${cfg.name}_${cfg.pose}.obj`);
+  });
+
+  document.getElementById('btnExportGLB').addEventListener('click', () => {
+    const m = buildCharacterMesh(false);
+    const nV = m.pos.length / 3;
+    const posArr = new Float32Array(m.pos), nrmArr = new Float32Array(m.nrm), colRGB = new Float32Array(nV * 3);
+    const sData = shirtCanvas.getContext('2d').getImageData(0, 0, 1024, 512).data;
+    let minX=1e9,minY=1e9,minZ=1e9,maxX=-1e9,maxY=-1e9,maxZ=-1e9;
+    for (let i = 0; i < nV; i++) {
+      const x=posArr[i*3], y=posArr[i*3+1], z=posArr[i*3+2];
+      if(x<minX)minX=x; if(y<minY)minY=y; if(z<minZ)minZ=z;
+      if(x>maxX)maxX=x; if(y>maxY)maxY=y; if(z>maxZ)maxZ=z;
+      if (m.col[i*4+3] > 0.5) {
+        const u=((m.uv[i*2]%1)+1)%1, v=Math.max(0,Math.min(1,1-m.uv[i*2+1]));
+        const o=(Math.min(511,Math.floor(v*512))*1024 + Math.min(1023,Math.floor(u*1024)))*4;
+        colRGB[i*3]=Math.pow(sData[o]/255,2.2); colRGB[i*3+1]=Math.pow(sData[o+1]/255,2.2); colRGB[i*3+2]=Math.pow(sData[o+2]/255,2.2);
+      } else {
+        colRGB[i*3]=Math.pow(m.col[i*4],2.2); colRGB[i*3+1]=Math.pow(m.col[i*4+1],2.2); colRGB[i*3+2]=Math.pow(m.col[i*4+2],2.2);
+      }
+    }
+    const idxArr = new Uint32Array(m.idx);
+    const pad4 = n => (n + 3) & ~3;
+    const offPos=0, lenPos=posArr.byteLength, offNrm=pad4(lenPos), lenNrm=nrmArr.byteLength;
+    const offCol=pad4(offNrm+lenNrm), lenCol=colRGB.byteLength, offIdx=pad4(offCol+lenCol), lenIdx=idxArr.byteLength;
+    const binLen = pad4(offIdx + lenIdx);
+    const binBuf = new Uint8Array(binLen);
+    binBuf.set(new Uint8Array(posArr.buffer), offPos);
+    binBuf.set(new Uint8Array(nrmArr.buffer), offNrm);
+    binBuf.set(new Uint8Array(colRGB.buffer), offCol);
+    binBuf.set(new Uint8Array(idxArr.buffer), offIdx);
+    const gltf = {
+      asset:{ version:'2.0', generator:'Circo 3D Studio' }, scene:0, scenes:[{ nodes:[0] }],
+      nodes:[{ mesh:0, name:cfg.name }],
+      materials:[{ name:'Mat', pbrMetallicRoughness:{ baseColorFactor:[1,1,1,1], metallicFactor:0.05, roughnessFactor:0.72 } }],
+      meshes:[{ name:cfg.name, primitives:[{ attributes:{ POSITION:0, NORMAL:1, COLOR_0:2 }, indices:3, material:0 }] }],
+      buffers:[{ byteLength:binLen }],
+      bufferViews:[
+        { buffer:0, byteOffset:offPos, byteLength:lenPos, target:34962 },
+        { buffer:0, byteOffset:offNrm, byteLength:lenNrm, target:34962 },
+        { buffer:0, byteOffset:offCol, byteLength:lenCol, target:34962 },
+        { buffer:0, byteOffset:offIdx, byteLength:lenIdx, target:34963 },
+      ],
+      accessors:[
+        { bufferView:0, componentType:5126, count:nV, type:'VEC3', min:[minX,minY,minZ], max:[maxX,maxY,maxZ] },
+        { bufferView:1, componentType:5126, count:nV, type:'VEC3' },
+        { bufferView:2, componentType:5126, count:nV, type:'VEC3' },
+        { bufferView:3, componentType:5125, count:idxArr.length, type:'SCALAR' },
+      ]
+    };
+    const jB = new TextEncoder().encode(JSON.stringify(gltf)), jP = pad4(jB.length);
+    const tot = 12 + 8 + jP + 8 + binLen, out = new ArrayBuffer(tot), dv = new DataView(out), u8 = new Uint8Array(out);
+    dv.setUint32(0,0x46546C67,true); dv.setUint32(4,2,true); dv.setUint32(8,tot,true);
+    dv.setUint32(12,jP,true); dv.setUint32(16,0x4E4F534A,true); u8.set(jB,20);
+    for (let i=jB.length;i<jP;i++) u8[20+i]=0x20;
+    const bO=20+jP; dv.setUint32(bO,binLen,true); dv.setUint32(bO+4,0x004E4942,true); u8.set(binBuf,bO+8);
+    downloadBlob(new Blob([out], { type:'model/gltf-binary' }), `${cfg.name}_${cfg.pose}.glb`);
+  });
+
+  document.getElementById('btnExportPNG').addEventListener('click', () => {
+    const prev = viewMode;
+    setView('turnaround');
+    renderAll(0);
+    canvas.toBlob(blob => {
+      if (blob) downloadBlob(blob, `${cfg.name}_4_lados.png`);
+      if (prev !== 'turnaround') setView('threequarter', false);
+    });
+  });
+
+  document.getElementById('btnSaveJSON').addEventListener('click', () => {
+    downloadBlob(new Blob([JSON.stringify(cfg, null, 2)], { type:'application/json' }), `${cfg.name}_config.json`);
+  });
+
+  document.getElementById('inputLoadJSON').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(txt => {
+      Object.assign(cfg, JSON.parse(txt));
+      document.getElementById('fName').value = cfg.name;
+      document.getElementById('fBuild').value = cfg.build;
+      document.getElementById('fShoulders').value = cfg.shoulders;
+      document.getElementById('fHead').value = cfg.headScale;
+      document.getElementById('fSkin').value = cfg.skin;
+      document.getElementById('fEyes').value = cfg.eyes;
+      document.getElementById('fHairStyle').value = cfg.hairStyle;
+      document.getElementById('fHairColor').value = cfg.hairColor;
+      document.getElementById('fHairHi').value = cfg.hairHi;
+      document.getElementById('fShirtColor').value = cfg.shirtColor;
+      document.getElementById('fPantsColor').value = cfg.pantsColor;
+      document.getElementById('fLogoMode').value = cfg.logoMode;
+      document.getElementById('fFootwear').value = cfg.footwear;
+      document.getElementById('fPose').value = cfg.pose;
+      document.getElementById('fStage').value = cfg.stage;
+      rebuildScene();
+    });
+  });
+
+  // ==================== Render Loop ====================
+  function renderVP(vx, vy, vw, vh, cy, cp, cd, breathY) {
+    gl.viewport(vx, vy, vw, vh); gl.scissor(vx, vy, vw, vh);
+    gl.clearColor(0.07, 0.08, 0.12, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const proj = M4.perspective(0.68, vw/Math.max(1,vh), 0.1, 30.0);
+    const ty = 0.96, ex = Math.sin(cy)*Math.cos(cp)*cd, ey = ty+Math.sin(cp)*cd, ez = Math.cos(cy)*Math.cos(cp)*cd;
+    const model = M4.translate(0, breathY, 0);
+    const mvp = M4.mul(proj, M4.mul(M4.lookAt([ex,ey,ez], [0,ty,0], [0,1,0]), model));
+    gl.uniformMatrix4fv(loc.uMVP, false, mvp);
+    gl.uniformMatrix4fv(loc.uModel, false, model);
+    gl.uniform3f(loc.uCamPos, ex, ey, ez);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(loc.uTex, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.pos); gl.enableVertexAttribArray(loc.aPos); gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.nrm); gl.enableVertexAttribArray(loc.aNrm); gl.vertexAttribPointer(loc.aNrm,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.col); gl.enableVertexAttribArray(loc.aCol); gl.vertexAttribPointer(loc.aCol,4,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.uv);  gl.enableVertexAttribArray(loc.aUv);  gl.vertexAttribPointer(loc.aUv,2,gl.FLOAT,false,0,0);
+
+    if (shaderMode === 'wire') {
+      gl.disable(gl.CULL_FACE); gl.uniform1f(loc.uOutline,0); gl.uniform1i(loc.uMode,3);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs.wire); gl.drawElements(gl.LINES, wireCount, gl.UNSIGNED_SHORT, 0);
+      return;
+    }
+    if (shaderMode === 'toon') {
+      gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.uniform1f(loc.uOutline,0.0055); gl.uniform1i(loc.uMode,2);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs.idx); gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_SHORT, 0);
+    }
+    gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.uniform1f(loc.uOutline,0); gl.uniform1i(loc.uMode, shaderMode==='toon'?1:0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs.idx); gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_SHORT, 0);
+  }
+
+  function renderAll(breathY) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = Math.floor(canvas.clientWidth * dpr), H = Math.floor(canvas.clientHeight * dpr);
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.SCISSOR_TEST);
+    if (viewMode === 'turnaround') {
+      const ang = [0, -Math.PI/2, Math.PI, Math.PI/2];
+      if (canvas.clientWidth < 680) {
+        const hw = Math.floor(W/2), hh = Math.floor(H/2);
+        renderVP(0,hh,hw,H-hh,ang[0],0.06,3.35,breathY);
+        renderVP(hw,hh,W-hw,H-hh,ang[1],0.06,3.35,breathY);
+        renderVP(0,0,hw,hh,ang[2],0.06,3.35,breathY);
+        renderVP(hw,0,W-hw,hh,ang[3],0.06,3.35,breathY);
+      } else {
+        const qw = Math.floor(W/4);
+        for (let i = 0; i < 4; i++) renderVP(i*qw, 0, i===3?W-i*qw:qw, H, ang[i], 0.06, 3.65, breathY);
+      }
+    } else {
+      renderVP(0, 0, W, H, yaw, pitch, dist, breathY);
+    }
+  }
+
+  let t0 = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - t0)/1000); t0 = now;
+    if (autoSpin && viewMode === 'single') tYaw += dt * 0.85;
+    yaw += (tYaw - yaw)*0.14; pitch += (tPitch - pitch)*0.14; dist += (tDist - dist)*0.14;
+    renderAll(Math.sin(now * 0.0022) * 0.006);
+    requestAnimationFrame(loop);
+  }
+
+  bindForm();
+  rebuildScene();
+  setView('turnaround');
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
