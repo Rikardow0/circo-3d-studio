@@ -354,6 +354,11 @@
             <option value="acrobat">Guardia Acróbata</option>
             <option value="handstand">Parada de Manos</option>
             <option value="airjump">Salto Aéreo</option>
+            <option value="tuckflip">Mortal Agrupado</option>
+            <option value="backhandspring">Flic-Flac Invertido</option>
+            <option value="planche">Plancha Horizontal</option>
+            <option value="flag">Bandera / Mástil Chino</option>
+            <option value="aerialkick">Giro Aéreo</option>
           </select>
         </div>
         <div class="field">
@@ -681,6 +686,31 @@
       rootY:0.24, rootRotX:-0.12, lShoulderZ:2.72, rShoulderZ:-2.72,
       lShoulderX:-0.15, rShoulderX:-0.15, lElbowZ:0.1, rElbowZ:-0.1, lElbowX:-0.25, rElbowX:-0.25,
       lHipZ:0.16, rHipZ:-0.18, lHipX:-0.48, rHipX:0.26, lKneeX:0.95, rKneeX:0.45, torsoX:-0.08, headX:0.18, headY:0
+    };
+    if (pose === 'tuckflip') return {
+      rootY:0.48, rootRotX:-1.55, lShoulderZ:0.25, rShoulderZ:-0.25,
+      lShoulderX:-1.15, rShoulderX:-1.15, lElbowZ:-0.15, rElbowZ:0.15, lElbowX:-0.95, rElbowX:-0.95,
+      lHipZ:0.10, rHipZ:-0.10, lHipX:-1.55, rHipX:-1.55, lKneeX:1.95, rKneeX:1.95, torsoX:0.35, headX:0.30, headY:0
+    };
+    if (pose === 'backhandspring') return {
+      rootY:1.52, rootRotX:2.65, lShoulderZ:0.20, rShoulderZ:-0.20,
+      lShoulderX:2.75, rShoulderX:2.75, lElbowZ:0, rElbowZ:0, lElbowX:-0.12, rElbowX:-0.12,
+      lHipZ:0.08, rHipZ:-0.08, lHipX:0.45, rHipX:0.45, lKneeX:0.65, rKneeX:0.65, torsoX:-0.32, headX:-0.42, headY:0
+    };
+    if (pose === 'planche') return {
+      rootY:0.92, rootRotX:1.48, lShoulderZ:0.12, rShoulderZ:-0.12,
+      lShoulderX:1.55, rShoulderX:1.55, lElbowZ:0, rElbowZ:0, lElbowX:0, rElbowX:0,
+      lHipZ:0.05, rHipZ:-0.05, lHipX:0.12, rHipX:0.12, lKneeX:0.06, rKneeX:0.06, torsoX:-0.10, headX:-0.65, headY:0
+    };
+    if (pose === 'flag') return {
+      rootY:0.55, rootRotX:0.20, lShoulderZ:2.45, rShoulderZ:-1.45,
+      lShoulderX:-0.25, rShoulderX:-0.35, lElbowZ:-0.25, rElbowZ:0.25, lElbowX:-0.55, rElbowX:-0.45,
+      lHipZ:0.42, rHipZ:-0.12, lHipX:-0.95, rHipX:-1.15, lKneeX:1.45, rKneeX:1.65, torsoX:0.22, headX:0.15, headY:-0.35
+    };
+    if (pose === 'aerialkick') return {
+      rootY:0.42, rootRotX:-2.35, lShoulderZ:1.45, rShoulderZ:-1.65,
+      lShoulderX:-0.25, rShoulderX:0.35, lElbowZ:-0.20, rElbowZ:0.25, lElbowX:-0.35, rElbowX:-0.20,
+      lHipZ:0.55, rHipZ:-0.35, lHipX:-0.75, rHipX:0.42, lKneeX:0.35, rKneeX:1.05, torsoX:0.12, headX:-0.20, headY:0.28
     };
     return {
       rootY:0, rootRotX:0, lShoulderZ:0.62, rShoulderZ:-0.62,
