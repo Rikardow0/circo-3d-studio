@@ -349,6 +349,7 @@
         <div class="field">
           <label>Pose del modelo</label>
           <select id="fPose">
+            <option value="flashkick">Backflip Flash Kick</option>
             <option value="apose">Pose A (Modelado estándar)</option>
             <option value="tpose">Pose T (Rigging Mixamo / Blender)</option>
             <option value="acrobat">Guardia Acróbata</option>
@@ -604,7 +605,7 @@
     pantsColor: '#2e3038',
     logoMode: 'fp',
     footwear: 'barefoot',
-    pose: 'apose',
+    pose: 'flashkick',
     stage: 'circus',
   };
   let customLogoImg = null;
@@ -706,6 +707,11 @@
       rootY:0.55, rootRotX:0.20, lShoulderZ:2.45, rShoulderZ:-1.45,
       lShoulderX:-0.25, rShoulderX:-0.35, lElbowZ:-0.25, rElbowZ:0.25, lElbowX:-0.55, rElbowX:-0.45,
       lHipZ:0.42, rHipZ:-0.12, lHipX:-0.95, rHipX:-1.15, lKneeX:1.45, rKneeX:1.65, torsoX:0.22, headX:0.15, headY:-0.35
+    };
+    if (pose === 'flashkick') return {
+      rootY:1.92, rootRotX:2.68, lShoulderZ:1.15, rShoulderZ:-1.28,
+      lShoulderX:0.55, rShoulderX:-0.30, lElbowZ:-0.15, rElbowZ:0.18, lElbowX:-0.35, rElbowX:-0.25,
+      lHipZ:0.16, rHipZ:-0.18, lHipX:0.85, rHipX:-0.95, lKneeX:1.18, rKneeX:0.02, torsoX:-0.28, headX:-0.45, headY:0.12
     };
     if (pose === 'aerialkick') return {
       rootY:0.42, rootRotX:-2.35, lShoulderZ:1.45, rShoulderZ:-1.65,
@@ -882,6 +888,20 @@
         acc.addPart(makeTaperedCapsule(topH,0.048,0.044,14), M4.mul(ankleMat, M4.translate(0, topH-0.055, 0)), shoeCol);
         acc.addPart(makeSphere(0.052,0.034,0.112,14,10), M4.mul(ankleMat, M4.translate(0,-0.038,0.045)), shoeCol);
         acc.addPart(makeSphere(0.054,0.015,0.116,14,8), M4.mul(ankleMat, M4.translate(0,-0.060,0.045)), soleCol);
+      }
+    }
+    if (cfg.pose === 'flashkick' && includeStage) {
+      const arcSteps = 22;
+      for (let i = 0; i < arcSteps; i++) {
+        const t = i / (arcSteps - 1);
+        const ang = -0.35 + t * 2.85;
+        const R = 0.86;
+        const ay = 1.10 + Math.sin(ang) * R;
+        const az = Math.cos(ang) * R;
+        const ax = 0.14 + Math.sin(t * Math.PI) * 0.04;
+        const thick = Math.sin(t * Math.PI) * 0.055 + 0.008;
+        acc.addPart(makeSphere(0.014, thick * 1.9, thick * 0.9, 8, 6), M4.mul(M4.translate(ax, ay, az), M4.rotX(-ang)), [1.0, 0.85, 0.28]);
+        acc.addPart(makeSphere(0.010, thick * 1.4, thick * 0.7, 8, 6), M4.mul(M4.translate(ax + 0.02, 1.10 + Math.sin(ang) * (R - 0.11), Math.cos(ang) * (R - 0.11)), M4.rotX(-ang)), [0.76, 0.96, 1.0]);
       }
     }
     return acc;
